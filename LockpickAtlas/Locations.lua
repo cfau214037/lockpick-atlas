@@ -330,6 +330,30 @@ local databaseRoutes = {
     },
 }
 
+-- Waypoints reported by WoW: Forever players.
+local playerRoutes = {
+    [1437] = { -- Bluegill Marsh, Diyalaraw (Mobalytics)
+        box = "Battered Footlocker",
+        points = {
+            {13.34, 34.80}, {14.70, 42.07}, {15.89, 39.81}, {18.62, 41.02},
+            {19.93, 33.08}, {20.94, 32.04}, {22.85, 37.01}, {24.62, 39.49},
+        },
+    },
+    [1443] = { -- Sar'theris Strand, Empi3 (Wowhead object 179491)
+        box = "Waterlogged Footlocker",
+        points = {
+            {33.51, 24.29}, {34.30, 23.27}, {34.58, 21.92}, {34.85, 19.98},
+            {35.18, 24.33}, {35.93, 19.32}, {35.97, 23.42}, {36.65, 25.43},
+            {36.96, 24.06}, {38.04, 19.19}, {39.06, 18.24}, {39.12, 19.89},
+            {39.65, 20.63}, {40.20, 18.77},
+        },
+    },
+    [1447] = { -- Bay of Storms, Ms Misery (Forever Scout object 179497)
+        box = "Mossy Footlocker",
+        points = {{48, 51}},
+    },
+}
+
 LockpickAtlas.ZonesByMapID = {}
 LockpickAtlas.LocationsByMapID = {}
 
@@ -352,6 +376,9 @@ for _, zone in ipairs(LockpickAtlas.Zones) do
     local locations = {}
     LockpickAtlas.LocationsByMapID[zone.mapID] = locations
     appendLocations(locations, zone, zone, "Reported")
+    if playerRoutes[zone.mapID] then
+        appendLocations(locations, zone, playerRoutes[zone.mapID], "Forever player report")
+    end
     for _, route in ipairs(databaseRoutes[zone.mapID] or {}) do
         appendLocations(locations, zone, route, "Database report")
     end

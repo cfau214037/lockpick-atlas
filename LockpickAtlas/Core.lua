@@ -89,7 +89,7 @@ end
 function addon.AddLocationTooltip(tooltip, location)
     tooltip:AddLine(location.box, 1, 0.82, 0.3)
     if location.skillFrom and location.skillTo then
-        tooltip:AddLine(string.format("Skill %d–%d", location.skillFrom, location.skillTo), 1, 1, 1)
+        tooltip:AddLine(string.format("Skill %d-%d", location.skillFrom, location.skillTo), 1, 1, 1)
     end
     tooltip:AddLine(string.format("%.2f, %.2f", location.x * 100, location.y * 100), 1, 1, 1)
     if location.personalPoint then
@@ -209,7 +209,7 @@ local function acceptCoordinates(editBox, data)
 end
 
 StaticPopupDialogs[ADD_COORDS_POPUP] = {
-    text = "Add Coords — %s\nEnter X, Y (0–100).",
+    text = "Add Coords - %s\nEnter X, Y (0-100).",
     button1 = "Add Pin",
     button2 = CANCEL,
     hasEditBox = true,
@@ -325,19 +325,25 @@ local function getWhereNextMessage()
         maximum < breakpoint and " Level up to raise your cap when you get there." or "")
 end
 
+function addon.BuildMinimapMenu(root)
+    root:CreateButton("Where Next?", function()
+        DEFAULT_CHAT_FRAME:AddMessage("Lockpick Atlas: " .. getWhereNextMessage())
+    end)
+    root:CreateButton("Add coordinates", addon.OpenAddCoords)
+    root:CreateDivider()
+    for _, entry in ipairs(MARKER_SETTINGS) do
+        root:CreateCheckbox(entry.label, function(key)
+            return addon.DB[key]
+        end, toggleMarkerSetting, entry.key)
+    end
+    root:CreateDivider()
+    root:CreateButton("Settings", addon.OpenOptions)
+end
+
 function addon.OpenMinimapMenu(owner)
     MenuUtil.CreateContextMenu(owner, function(_, root)
         root:CreateTitle("Lockpick Atlas v" .. getVersion())
-        root:CreateButton("Where Next?", function()
-            DEFAULT_CHAT_FRAME:AddMessage("Lockpick Atlas: " .. getWhereNextMessage())
-        end)
-        root:CreateButton("Add Coords", addon.OpenAddCoords)
-        for _, entry in ipairs(MARKER_SETTINGS) do
-            root:CreateCheckbox(entry.label, function(key)
-                return addon.DB[key]
-            end, toggleMarkerSetting, entry.key)
-        end
-        root:CreateButton("Settings", addon.OpenOptions)
+        addon.BuildMinimapMenu(root)
     end)
 end
 
